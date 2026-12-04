@@ -77,12 +77,30 @@ footer{position:relative;z-index:1;text-align:center;padding:40px 20px;color:var
 .gallery figure:hover{transform:rotate(0) scale(1.04)}
 .gallery img,.gallery .ph{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:3rem;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff}
 .gallery figcaption{text-align:center;margin-top:10px;font-family:'Playfair Display',serif;font-style:italic;color:var(--soft)}
+
+.chatbox{background:var(--card);border-radius:24px;box-shadow:var(--shadow);overflow:hidden;max-width:600px;margin:0 auto}
+.chatlock{padding:44px 20px;text-align:center;cursor:pointer;font-size:2.4rem}
+.chatlock small{display:block;font:400 .9rem Poppins,sans-serif;color:var(--soft);margin-top:6px}
+#chatmain{display:none;flex-direction:column;height:min(70vh,560px)}
+.chatbox.open #chatmain{display:flex}.chatbox.open .chatlock{display:none}
+.who{padding:30px 20px;text-align:center}.who .btn{margin:8px 6px 0}
+.chead{padding:12px 16px;border-bottom:1px solid var(--accent2);display:flex;justify-content:space-between;align-items:center;font-weight:500;color:var(--accent)}
+.chead button{background:none;border:0;color:var(--soft);font:400 .8rem Poppins,sans-serif;cursor:pointer}
+#msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:78%;padding:9px 14px;border-radius:18px;word-wrap:break-word;white-space:pre-wrap;font-size:.95rem;line-height:1.45}
+.msg small{display:block;font-size:.65rem;opacity:.7;margin-top:2px}
+.msg.me{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:4px}
+.msg.them{align-self:flex-start;background:var(--bg);color:var(--ink);border-bottom-left-radius:4px}
+.cform{display:flex;gap:8px;padding:10px;border-top:1px solid var(--accent2)}
+.cform input{flex:1;min-width:0;border:2px solid var(--accent2);background:var(--bg);color:var(--ink);border-radius:50px;padding:10px 16px;font:400 1rem Poppins,sans-serif;outline:0}
+.cform button{border:0;background:var(--accent);color:#fff;border-radius:50%;width:44px;height:44px;font-size:1.1rem;cursor:pointer}
+.cnote{text-align:center;font-size:.72rem;color:var(--soft);padding:6px 10px 10px}
 </style>
 </head>
 <body>
 <div id="lock">
   <button class="x" id="close" aria-label="Close">✕</button>
-  <h2>🔒 Private picture</h2>
+  <h2>🔒 Private</h2>
   <p id="hint">Enter our secret PIN</p>
   <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
   <div class="pad" id="pad"></div>
@@ -125,6 +143,25 @@ footer{position:relative;z-index:1;text-align:center;padding:40px 20px;color:var
   <div class="letter" id="letter"></div>
 </section>
 
+<section id="chatsec">
+  <h2>Just Us 💬</h2>
+  <div class="chatbox" id="chatbox">
+    <div class="chatlock" id="chatlock">🔒<small>Private chat · only Tiru &amp; Hiranmai · tap to unlock</small></div>
+    <div id="chatmain">
+      <div class="who" id="who" style="display:none">
+        <p>Who's this?</p>
+        <button class="btn" data-w="Tiru">I'm Tiru</button><button class="btn" data-w="Hiranmai">I'm Hiranmai</button>
+      </div>
+      <div id="chatui" style="display:none;flex-direction:column;height:100%">
+        <div class="chead"><span id="chatme"></span><button id="switch">switch</button></div>
+        <div id="msgs"></div>
+        <div class="cform"><input id="cin" placeholder="Say something sweet…" autocomplete="off" maxlength="500"><button id="csend" aria-label="Send">➤</button></div>
+        <div class="cnote" id="cnote"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="ask">
   <h2>One Question…</h2>
   <p id="question" style="font-size:1.3rem;margin-bottom:10px"></p>
@@ -144,6 +181,8 @@ const CONFIG = {
   photos: ["1.png","2.png","3.png"], // keep these files next to this html
   lockPhoto: "4.png", // private picture, shown only after PIN
   myName: "Me",
+  // Chat storage: paste your Firebase Realtime Database URL here (see README). Leave empty for local-only demo.
+  chatDB: "https://hiranmai-90de3-default-rtdb.firebaseio.com",
   startDate: "2026-09-11T00:00:00", // the day your story began
   question: "Will you be mine forever?",
   yesMessage: "I knew it! I love you so much 💖💖💖",
@@ -256,7 +295,7 @@ addEventListener('click',e=>{for(let i=0;i<5;i++)spawn(e.clientX,e.clientY,true)
 
 // ===== PIN LOCK =====
 const PIN_HASH="b278d52bfa3225e70001ea4bd9a9070f933b42a5f8153c17890320372210d4aa";
-let entered="";
+let entered="",PIN="";
 const pad=$('pad');
 ["1","2","3","4","5","6","7","8","9","","0","⌫"].forEach(k=>{
   const b=document.createElement('button');
@@ -278,8 +317,8 @@ async function press(k){
   entered+=k;paint();
   if(entered.length===4){
     if(await sha(entered)===PIN_HASH){
-      $('lock').classList.remove('open'); entered=""; paint();
-      $('priv').classList.add('open');
+      PIN=entered; $('lock').classList.remove('open'); entered=""; paint();
+      $('priv').classList.add('open'); openChat();
       if(CONFIG.lockPhoto) $('pvimg').outerHTML='<img id="pvimg" src="'+CONFIG.lockPhoto+'" alt="Private" '+`onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'♥'}))"`+'>';
       for(let i=0;i<40;i++)spawn(innerWidth/2,innerHeight/2,true);
     }else{
@@ -292,6 +331,66 @@ addEventListener('keydown',e=>{
   if(!$('lock').classList.contains('open'))return;
   if(/^\d$/.test(e.key))press(e.key);else if(e.key==="Backspace")press("⌫");
 });
+
+// ===== PRIVATE CHAT (Tiru & Hiranmai only) =====
+// Messages are AES-GCM encrypted with a key derived from the PIN, so the database only stores gibberish.
+let ckey=null, me=null, seen=new Set(), poller=null;
+const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}}, LSset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))), unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function deriveKey(pin){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:new TextEncoder().encode('tiru-hiranmai-chat-v1'),iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function enc(obj){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},ckey,new TextEncoder().encode(JSON.stringify(obj)));
+  return {iv:b64(iv),c:b64(ct),t:Date.now()};
+}
+async function dec(m){
+  try{const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(m.iv)},ckey,unb64(m.c));return JSON.parse(new TextDecoder().decode(pt));}catch(e){return null}
+}
+const DB=()=>CONFIG.chatDB.replace(/\/$/,'');
+async function fetchAll(){
+  if(!DB()){const l=JSON.parse(LS('chat_local')||'{}');return l;}
+  const r=await fetch(DB()+'/chat.json?orderBy="$key"&limitToLast=200'); return (await r.json())||{};
+}
+async function push(rec){
+  if(!DB()){const l=JSON.parse(LS('chat_local')||'{}');l['k'+Date.now()+Math.random().toString(36).slice(2,6)]=rec;LSset('chat_local',JSON.stringify(l));return;}
+  await fetch(DB()+'/chat.json',{method:'POST',body:JSON.stringify(rec)});
+}
+async function refresh(){
+  let all; try{all=await fetchAll()}catch(e){return}
+  const box=$('msgs'), atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<80; let added=false;
+  for(const [k,v] of Object.entries(all)){
+    if(seen.has(k)||!v||!v.c)continue;
+    const d=await dec(v); seen.add(k); if(!d)continue;
+    const div=document.createElement('div'); div.className='msg '+(d.u===me?'me':'them');
+    const tm=new Date(v.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+    div.textContent=d.m; const sm=document.createElement('small'); sm.textContent=(d.u===me?'':d.u+' · ')+tm; div.appendChild(sm);
+    box.appendChild(div); added=true;
+  }
+  if(added&&atBottom)box.scrollTop=box.scrollHeight;
+}
+async function openChat(){
+  if(!PIN)return;
+  ckey=await deriveKey(PIN);
+  $('chatbox').classList.add('open');
+  me=LS('chat_me'); if(me!=='Tiru'&&me!=='Hiranmai')me=null;
+  me?startChat():($('who').style.display='block',$('chatui').style.display='none');
+}
+function startChat(){
+  $('who').style.display='none'; $('chatui').style.display='flex'; $('chatme').textContent='💬 Chatting as '+me;
+  $('cnote').textContent=DB()?'🔐 End-to-end encrypted with your PIN':'⚠️ Demo mode: messages stay on this device only';
+  $('msgs').innerHTML=''; seen=new Set(); refresh(); clearInterval(poller); poller=setInterval(refresh,3000);
+}
+document.querySelectorAll('#who [data-w]').forEach(b=>b.onclick=()=>{me=b.dataset.w;LSset('chat_me',me);startChat();});
+$('switch').onclick=()=>{LSset('chat_me','');me=null;clearInterval(poller);$('chatui').style.display='none';$('who').style.display='block';};
+async function send(){
+  const v=$('cin').value.trim(); if(!v||!me)return; $('cin').value='';
+  await push(await enc({u:me,m:v})); refresh();
+}
+$('csend').onclick=send; $('cin').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+$('chatlock').onclick=()=>{ if(PIN)openChat(); else openLock(); };
 </script>
 </body>
 </html>
