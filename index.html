@@ -50,7 +50,7 @@ h2{font-size:clamp(1.8rem,5vw,2.6rem);text-align:center;margin-bottom:34px;color
 .ask .no{background:var(--card);color:var(--ink);border:2px solid var(--accent2)}
 footer{position:relative;z-index:1;text-align:center;padding:40px 20px;color:var(--soft)}
 .theme{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;z-index:5;background:var(--card);border:0;border-radius:50%;width:42px;height:42px;font-size:1.1rem;cursor:pointer;box-shadow:var(--shadow)}
-
+ 
 #lock{position:fixed;inset:0;z-index:10;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;text-align:center}
 #lock.open{display:flex}
 #lock .x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:16px;background:none;border:0;font-size:1.8rem;color:var(--ink);cursor:pointer}
@@ -77,7 +77,7 @@ footer{position:relative;z-index:1;text-align:center;padding:40px 20px;color:var
 .gallery figure:hover{transform:rotate(0) scale(1.04)}
 .gallery img,.gallery .ph{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:3rem;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff}
 .gallery figcaption{text-align:center;margin-top:10px;font-family:'Playfair Display',serif;font-style:italic;color:var(--soft)}
-
+ 
 .chatbox{background:var(--card);border-radius:24px;box-shadow:var(--shadow);overflow:hidden;max-width:600px;margin:0 auto}
 .chatlock{padding:44px 20px;text-align:center;cursor:pointer;font-size:2.4rem}
 .chatlock small{display:block;font:400 .9rem Poppins,sans-serif;color:var(--soft);margin-top:6px}
@@ -96,7 +96,7 @@ footer{position:relative;z-index:1;text-align:center;padding:40px 20px;color:var
 .cform button{border:0;background:var(--accent);color:#fff;border-radius:50%;width:44px;height:44px;font-size:1.1rem;cursor:pointer}
 .dsep{align-self:center;background:var(--bg);color:var(--soft);font-size:.72rem;padding:3px 12px;border-radius:50px;margin:6px 0}
 .cnote{text-align:center;font-size:.72rem;color:var(--soft);padding:6px 10px 10px}
-
+ 
 #site{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center}
 #site.gone{display:none}
 #site h2{margin:0;font-size:1.9rem}
@@ -109,7 +109,7 @@ footer{position:relative;z-index:1;text-align:center;padding:40px 20px;color:var
   <p id="shint" style="color:var(--soft)">Enter PIN to open</p>
   <div class="dots" id="sdots"><i></i><i></i><i></i><i></i></div>
   <div class="pad" id="spad"></div>
-  <p class="hint">💡 Hint: Geetha first day …</p>
+  <p class="hint">💡 Hint: My fav music director's DOB (DDMM)</p>
 </div>
 <div id="lock">
   <button class="x" id="close" aria-label="Close">✕</button>
@@ -120,8 +120,9 @@ footer{position:relative;z-index:1;text-align:center;padding:40px 20px;color:var
 </div>
 <canvas id="fx"></canvas>
 <button class="theme" id="theme" aria-label="Toggle theme">🌙</button>
-
+ 
 <section class="hero">
+  <button class="btn" style="margin:0 0 22px;font-size:.88rem;padding:10px 20px" onclick="document.getElementById('chatsec').scrollIntoView()">✨ New: our private chat is here 💬 Tap to open</button>
   <h1 id="title">Hey, <span id="pname"></span></h1>
   <p>I made this little corner of the internet just for you <span class="heart">♥</span></p>
   <div class="counter">
@@ -135,27 +136,27 @@ footer{position:relative;z-index:1;text-align:center;padding:40px 20px;color:var
   <p class="vow">Not <s>Tiru</s> — I'm <b>Forever Hiranmai's House Husband</b> 🏠💖</p>
   <button class="btn" onclick="document.getElementById('alone').scrollIntoView()">Scroll down ↓</button>
 </section>
-
+ 
 <section id="alone" style="text-align:center">
   <p style="font-size:2.4rem" class="heart">💖</p>
   <h2 style="max-width:640px;margin:10px auto 0;line-height:1.35">She was the reason I felt I was not alone.</h2>
 </section>
-
+ 
 <section>
   <h2>Us ♥</h2>
   <div class="gallery" id="gallery"></div>
 </section>
-
+ 
 <section>
   <h2>Our Story</h2>
   <div class="timeline" id="timeline"></div>
 </section>
-
+ 
 <section>
   <h2>A Letter For You</h2>
   <div class="letter" id="letter"></div>
 </section>
-
+ 
 <section id="chatsec">
   <h2>Just Us 💬</h2>
   <div class="chatbox" id="chatbox">
@@ -174,7 +175,7 @@ footer{position:relative;z-index:1;text-align:center;padding:40px 20px;color:var
     </div>
   </div>
 </section>
-
+ 
 <section class="ask">
   <h2>One Question…</h2>
   <p id="question" style="font-size:1.3rem;margin-bottom:10px"></p>
@@ -184,9 +185,9 @@ footer{position:relative;z-index:1;text-align:center;padding:40px 20px;color:var
   </div>
   <p id="answer" style="font-size:1.4rem;color:var(--accent);margin-top:20px"></p>
 </section>
-
+ 
 <footer>Made with <span class="heart">♥</span> by <s>Tiru</s> Forever Hiranmai's House Husband</footer>
-
+ 
 <script>
 /* ====== EDIT THIS PART ====== */
 const CONFIG = {
@@ -208,12 +209,12 @@ const CONFIG = {
   letter: "My dearest,\n\nI don't have fancy words, so I built you this instead. Every line of code here is a little piece of how I feel about you.\n\nThank you for your patience, your love, and for being my safe place. Whatever I build in this life, you are the best thing in it.\n\nForever yours."
 };
 /* ============================ */
-
+ 
 const $ = id => document.getElementById(id);
 $('pname').innerHTML = 'Hiranmai <s style="text-decoration-thickness:4px;opacity:.55">Bodapati</s> Musirana';
 $('question').textContent = CONFIG.question;
 document.title = "For " + CONFIG.herName + " ♥";
-
+ 
 // Photos
 (function(){
   const caps=["Us","Always","Forever"];
@@ -227,7 +228,7 @@ document.title = "For " + CONFIG.herName + " ♥";
   pv.onclick=()=>{ if(!pv.classList.contains('open')) openLock(); };
   $('gallery').appendChild(pv);
 })();
-
+ 
 // Counter
 const start = new Date(CONFIG.startDate).getTime();
 function tick(){
@@ -240,7 +241,7 @@ function tick(){
   requestAnimationFrame(tick);
 }
 tick();
-
+ 
 // Timeline
 CONFIG.story.forEach(e=>{
   const d = document.createElement('div');
@@ -250,7 +251,7 @@ CONFIG.story.forEach(e=>{
 });
 const io = new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)x.target.classList.add('show')}),{threshold:.3});
 document.querySelectorAll('.event').forEach(e=>io.observe(e));
-
+ 
 // Typewriter letter
 let typed=false;
 new IntersectionObserver((es,ob)=>{
@@ -259,7 +260,7 @@ new IntersectionObserver((es,ob)=>{
     const iv=setInterval(()=>{ $('letter').textContent = CONFIG.letter.slice(0,++i); if(i>=CONFIG.letter.length) clearInterval(iv); },35);
   }
 },{threshold:.4}).observe($('letter'));
-
+ 
 // The question: "No" runs away
 const no=$('no');
 function dodge(){
@@ -276,7 +277,7 @@ no.addEventListener('mouseover',dodge);
 no.addEventListener('touchstart',e=>{e.preventDefault();dodge()},{passive:false});
 no.addEventListener('click',dodge);
 $('yes').onclick=()=>{ $('answer').textContent=CONFIG.yesMessage; for(let i=0;i<60;i++) spawn(innerWidth/2,innerHeight/2,true); };
-
+ 
 // Theme toggle
 $('theme').onclick=()=>{
   const dark = document.documentElement.dataset.theme==='dark' ||
@@ -284,7 +285,7 @@ $('theme').onclick=()=>{
   document.documentElement.dataset.theme = dark?'light':'dark';
   $('theme').textContent = dark?'🌙':'☀️';
 };
-
+ 
 // Floating hearts
 const cv=$('fx'), ctx=cv.getContext('2d'); let hearts=[];
 function size(){cv.width=innerWidth;cv.height=innerHeight}
@@ -305,7 +306,7 @@ addEventListener('click',e=>{for(let i=0;i<5;i++)spawn(e.clientX,e.clientY,true)
   hearts.forEach(h=>{h.x+=h.vx;h.y+=h.vy;h.a-=.003;draw(h)});
   requestAnimationFrame(loop);
 })();
-
+ 
 // ===== PIN LOCK =====
 const PIN_HASH="b278d52bfa3225e70001ea4bd9a9070f933b42a5f8153c17890320372210d4aa";
 let entered="",PIN="";
@@ -344,7 +345,7 @@ addEventListener('keydown',e=>{
   if(!$('lock').classList.contains('open'))return;
   if(/^\d$/.test(e.key))press(e.key);else if(e.key==="Backspace")press("⌫");
 });
-
+ 
 // ===== PRIVATE CHAT (Tiru & Hiranmai only) =====
 // Messages are AES-GCM encrypted with a key derived from the PIN, so the database only stores gibberish.
 let ckey=null, me=null, seen=new Set(), poller=null, lastDay="";
@@ -412,9 +413,9 @@ async function send(){
 }
 $('csend').onclick=send; $('cin').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
 $('chatlock').onclick=()=>{ if(PIN)openChat(); else openLock(); };
-
+ 
 // ===== WHOLE-SITE LOCK =====
-const SITE_HASH="eb01dd90291c243ab2bfd5716c6b6bccd2a579c5bb5a1b987fb930bc5b78fbca";
+const SITE_HASH="d20bdc364b3d7dfdcd81be5a3fd192d0f513fa79e92463bf0ed9efd2f46c243b";
 let sEntered="";
 (function(){
   if(sessionStorage.getItem('site_ok')==='1'){}
