@@ -176,6 +176,11 @@ footer{position:relative;z-index:1;text-align:center;padding:40px 20px;color:var
   </div>
 </section>
  
+<section id="ahead">
+  <h2>What's Ahead ✨</h2>
+  <div class="grid" id="aheadgrid"></div>
+</section>
+
 <section class="ask">
   <h2>One Question…</h2>
   <p id="question" style="font-size:1.3rem;margin-bottom:10px"></p>
@@ -242,6 +247,13 @@ function tick(){
 }
 tick();
  
+// What's ahead: edit this list
+[["📸","Photos in chat"],["🎙️","Voice notes"],["📅","Our special dates"],["💌","A daily love note"]].forEach(([i,t])=>{
+  const d=document.createElement('div'); d.className='reason'; d.style.cursor='default';
+  d.innerHTML=`<div><div style="font-size:2rem">${i}</div><b>${t}</b><br><small style="color:var(--accent)">Coming soon</small></div>`;
+  $('aheadgrid').appendChild(d);
+});
+
 // Timeline
 CONFIG.story.forEach(e=>{
   const d = document.createElement('div');
