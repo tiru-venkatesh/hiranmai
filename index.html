@@ -94,6 +94,7 @@ footer{position:relative;z-index:1;text-align:center;padding:40px 20px;color:var
 .cform{display:flex;gap:8px;padding:10px;border-top:1px solid var(--accent2)}
 .cform input{flex:1;min-width:0;border:2px solid var(--accent2);background:var(--bg);color:var(--ink);border-radius:50px;padding:10px 16px;font:400 1rem Poppins,sans-serif;outline:0}
 .cform button{border:0;background:var(--accent);color:#fff;border-radius:50%;width:44px;height:44px;font-size:1.1rem;cursor:pointer}
+.dsep{align-self:center;background:var(--bg);color:var(--soft);font-size:.72rem;padding:3px 12px;border-radius:50px;margin:6px 0}
 .cnote{text-align:center;font-size:.72rem;color:var(--soft);padding:6px 10px 10px}
 
 #site{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center}
@@ -346,7 +347,13 @@ addEventListener('keydown',e=>{
 
 // ===== PRIVATE CHAT (Tiru & Hiranmai only) =====
 // Messages are AES-GCM encrypted with a key derived from the PIN, so the database only stores gibberish.
-let ckey=null, me=null, seen=new Set(), poller=null;
+let ckey=null, me=null, seen=new Set(), poller=null, lastDay="";
+function dayLabel(ts){
+  const d=new Date(ts),n=new Date(),y=new Date(Date.now()-864e5);
+  if(d.toDateString()===n.toDateString())return "Today";
+  if(d.toDateString()===y.toDateString())return "Yesterday";
+  return d.toLocaleDateString([],{day:"numeric",month:"short",year:"numeric"});
+}
 const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}}, LSset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))), unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function deriveKey(pin){
@@ -376,6 +383,8 @@ async function refresh(){
   for(const [k,v] of Object.entries(all)){
     if(seen.has(k)||!v||!v.c)continue;
     const d=await dec(v); seen.add(k); if(!d)continue;
+    const dk=new Date(v.t).toDateString();
+    if(dk!==lastDay){lastDay=dk;const ds=document.createElement('div');ds.className='dsep';ds.textContent=dayLabel(v.t);box.appendChild(ds);}
     const div=document.createElement('div'); div.className='msg '+(d.u===me?'me':'them');
     const tm=new Date(v.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
     div.textContent=d.m; const sm=document.createElement('small'); sm.textContent=(d.u===me?'':d.u+' · ')+tm; div.appendChild(sm);
@@ -393,7 +402,7 @@ async function openChat(){
 function startChat(){
   $('who').style.display='none'; $('chatui').style.display='flex'; $('chatme').textContent='💬 Chatting as '+me;
   $('cnote').textContent=DB()?'🔐 End-to-end encrypted with your PIN':'⚠️ Demo mode: messages stay on this device only';
-  $('msgs').innerHTML=''; seen=new Set(); refresh(); clearInterval(poller); poller=setInterval(refresh,3000);
+  $('msgs').innerHTML=''; seen=new Set(); lastDay=''; refresh(); clearInterval(poller); poller=setInterval(refresh,3000);
 }
 document.querySelectorAll('#who [data-w]').forEach(b=>b.onclick=()=>{me=b.dataset.w;LSset('chat_me',me);startChat();});
 $('switch').onclick=()=>{LSset('chat_me','');me=null;clearInterval(poller);$('chatui').style.display='none';$('who').style.display='block';};
