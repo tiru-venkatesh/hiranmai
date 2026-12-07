@@ -84,6 +84,8 @@ footer{position:relative;z-index:1;text-align:center;padding:40px 20px;color:var
 .cform button{border:0;background:var(--accent);color:#fff;border-radius:50%;width:44px;height:44px;font-size:1.1rem;cursor:pointer}
 .dsep{align-self:center;background:var(--bg);color:var(--soft);font-size:.72rem;padding:3px 12px;border-radius:50px;margin:6px 0}
 .cnote{text-align:center;font-size:.72rem;color:var(--soft);padding:6px 10px 10px}
+.cstatus{font-size:.72rem;font-weight:400;color:var(--soft)}
+.msg.me small.seen{opacity:1;font-weight:600}
 
 #site{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center}
 #site.gone{display:none}
@@ -150,7 +152,7 @@ footer{position:relative;z-index:1;text-align:center;padding:40px 20px;color:var
         <button class="btn" data-w="Tiru">I'm Tiru</button><button class="btn" data-w="Hiranmai">I'm Hiranmai</button>
       </div>
       <div id="chatui" style="display:none;flex-direction:column;height:100%">
-        <div class="chead"><span id="chatme"></span><button id="switch">switch</button></div>
+        <div class="chead"><div><span id="chatme"></span><div class="cstatus" id="cstatus"></div></div><button id="switch">switch</button></div>
         <div id="msgs"></div>
         <div class="cform"><input id="cin" placeholder="Say something sweet…" autocomplete="off" maxlength="500"><button id="csend" aria-label="Send">➤</button></div>
         <div class="cnote" id="cnote"></div>
@@ -327,6 +329,42 @@ addEventListener('keydown',e=>{
 // ===== PRIVATE CHAT (Tiru & Hiranmai only) =====
 // Messages are AES-GCM encrypted with a key derived from the PIN, so the database only stores gibberish.
 let ckey=null, me=null, seen=new Set(), poller=null, lastDay="";
+let mine=[], latestOther=0, lastMarked=0, otherSeen=0, otherActive=0, beat=null;
+const other=()=>me==='Tiru'?'Hiranmai':'Tiru';
+async function dbPut(path,val){ if(!DB())return; try{await fetch(DB()+'/'+path+'.json',{method:'PUT',body:JSON.stringify(val)});}catch(e){} }
+async function dbGet(path){ if(!DB())return null; try{const r=await fetch(DB()+'/'+path+'.json');return await r.json();}catch(e){return null} }
+function heartbeat(){ if(me&&document.visibilityState==='visible') dbPut('presence/'+me,{".sv":"timestamp"}); }
+function markSeen(){ if(me&&document.visibilityState==='visible'&&latestOther>lastMarked){lastMarked=latestOther;dbPut('seen/'+me,latestOther);} }
+function ago(ts){
+  const diff=Date.now()-ts, tm=new Date(ts).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+  if(diff<60000)return 'just now';
+  if(diff<3600000)return Math.floor(diff/60000)+' min ago';
+  const d=new Date(ts),n=new Date(),y=new Date(Date.now()-864e5);
+  if(d.toDateString()===n.toDateString())return 'today '+tm;
+  if(d.toDateString()===y.toDateString())return 'yesterday '+tm;
+  return d.toLocaleDateString([],{day:'numeric',month:'short'})+' '+tm;
+}
+function renderStatus(){
+  const el=$('cstatus'); if(!el||!me)return;
+  if(!DB()){el.textContent='';return;}
+  if(!otherActive) el.textContent=other()+' · not active yet';
+  else if(Date.now()-otherActive<40000) el.textContent='🟢 '+other()+' · Online';
+  else el.textContent=other()+' · Last active '+ago(otherActive);
+}
+function renderTicks(){
+  mine.forEach(m=>{
+    const seenIt=m.t<=otherSeen;
+    m.sm.textContent=m.tm+(DB()?(seenIt?' · ✓✓ Seen':' · ✓ Sent'):'');
+    m.sm.className=seenIt?'seen':'';
+  });
+}
+async function pollStatus(){
+  if(!me||!DB())return;
+  const [s,p]=await Promise.all([dbGet('seen/'+other()),dbGet('presence/'+other())]);
+  otherSeen=(typeof s==='number')?s:0; otherActive=(typeof p==='number')?p:0;
+  renderStatus(); renderTicks();
+}
+document.addEventListener('visibilitychange',()=>{heartbeat();markSeen();});
 function dayLabel(ts){
   const d=new Date(ts),n=new Date(),y=new Date(Date.now()-864e5);
   if(d.toDateString()===n.toDateString())return "Today";
@@ -367,9 +405,11 @@ async function refresh(){
     const div=document.createElement('div'); div.className='msg '+(d.u===me?'me':'them');
     const tm=new Date(v.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
     div.textContent=d.m; const sm=document.createElement('small'); sm.textContent=(d.u===me?'':d.u+' · ')+tm; div.appendChild(sm);
+    if(d.u===me) mine.push({t:v.t,tm,sm}); else if(v.t>latestOther) latestOther=v.t;
     box.appendChild(div); added=true;
   }
   if(added&&atBottom)box.scrollTop=box.scrollHeight;
+  markSeen(); await pollStatus(); renderTicks();
 }
 async function openChat(){
   if(!PIN)return;
@@ -381,10 +421,12 @@ async function openChat(){
 function startChat(){
   $('who').style.display='none'; $('chatui').style.display='flex'; $('chatme').textContent='💬 Chatting as '+me;
   $('cnote').textContent=DB()?'🔐 End-to-end encrypted with your PIN':'⚠️ Demo mode: messages stay on this device only';
-  $('msgs').innerHTML=''; seen=new Set(); lastDay=''; refresh(); clearInterval(poller); poller=setInterval(refresh,3000);
+  $('msgs').innerHTML=''; seen=new Set(); lastDay=''; mine=[]; latestOther=0; lastMarked=0; otherSeen=0; otherActive=0;
+  refresh(); clearInterval(poller); poller=setInterval(refresh,3000);
+  heartbeat(); clearInterval(beat); beat=setInterval(heartbeat,15000);
 }
 document.querySelectorAll('#who [data-w]').forEach(b=>b.onclick=()=>{me=b.dataset.w;LSset('chat_me',me);startChat();});
-$('switch').onclick=()=>{LSset('chat_me','');me=null;clearInterval(poller);$('chatui').style.display='none';$('who').style.display='block';};
+$('switch').onclick=()=>{LSset('chat_me','');me=null;clearInterval(poller);clearInterval(beat);$('chatui').style.display='none';$('who').style.display='block';};
 async function send(){
   const v=$('cin').value.trim(); if(!v||!me)return; $('cin').value='';
   await push(await enc({u:me,m:v})); refresh();
